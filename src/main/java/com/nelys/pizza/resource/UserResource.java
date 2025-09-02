@@ -40,6 +40,57 @@ public class UserResource {
         return Response.status(Response.Status.CREATED).entity(response).build();
     }
 
+    @PUT
+    @Path("/update")
+    @Operation(summary = "Actualizar un usuario", description = "Actualiza los datos de un usuario existente")
+    public Response updateUser(@Valid UserDTO dto) {
+        GenericResponse response = new GenericResponse();
+        Map<String, Object> info = new HashMap<>();
+        try {
+            UserDTO updatedDTO = userServiceImpl.update(dto);
+
+            response.setCodeStatus(Response.Status.OK.toString());
+            response.setMessage("Usuario actualizado correctamente");
+            info.put("success", true);
+            info.put("user", updatedDTO);
+
+            response.setInformation(info);
+            return Response.ok(response).build();
+        } catch (Exception e) {
+            response.setCodeStatus(Response.Status.NOT_FOUND.toString());
+            response.setMessage("No se pudo actualizar el usuario: " + e.getMessage());
+            info.put("success", false);
+            response.setInformation(info);
+
+            return Response.status(Response.Status.NOT_FOUND).entity(response).build();
+        }
+    }
+
+    @DELETE
+    @Path("/delete/{id}")
+    @Operation(summary = "Eliminar un usuario", description = "Elimina un usuario por su ID")
+    public Response deleteUser(@PathParam("id") Integer id) {
+        GenericResponse response = new GenericResponse();
+        Map<String, Object> info = new HashMap<>();
+        try {
+            userServiceImpl.delete(id);
+
+            response.setCodeStatus(Response.Status.OK.toString());
+            response.setMessage("Usuario eliminado correctamente");
+            info.put("success", true);
+            response.setInformation(info);
+
+            return Response.ok(response).build();
+        } catch (Exception e) {
+            response.setCodeStatus(Response.Status.NOT_FOUND.toString());
+            response.setMessage("No se pudo eliminar el usuario: " + e.getMessage());
+            info.put("success", false);
+            response.setInformation(info);
+
+            return Response.status(Response.Status.NOT_FOUND).entity(response).build();
+        }
+    }
+
     @POST
     @Path("/login")
     @Operation(summary = "Login de usuario", description = "Valida usuario y contraseña")

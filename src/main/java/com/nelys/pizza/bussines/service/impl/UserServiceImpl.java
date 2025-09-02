@@ -12,6 +12,7 @@ import com.nelys.pizza.bussines.service.IAreaService;
 import com.nelys.pizza.bussines.service.IUserService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -37,6 +38,27 @@ public class UserServiceImpl implements IUserService {
         return toDto(user);
     }
 
+    @Transactional
+    public UserDTO update(UserDTO dto) {
+        User user = userRepository.findById(dto.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado con id " + dto.getId()));
+
+        copyFromDto(user, dto);
+
+        userRepository.save(user);
+
+        return toDto(user);
+    }
+
+    @Transactional
+    public void delete(Integer id) {
+        if (!userRepository.existsById(id)) {
+            throw new EntityNotFoundException("Usuario no encontrado con id " + id);
+        }
+
+        userRepository.deleteById(id);
+    }
+
     private void copyFromDto(User entity, UserDTO dto){
         entity.setName(dto.getName());
 
@@ -59,6 +81,13 @@ public class UserServiceImpl implements IUserService {
         return dto;
     }
 
+    public List<UserDTO> getAll() {
+        return userRepository.findAll()
+                .stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+    }
+
     public UserDTO findByName(String username) {
         Optional<User> userOpt = userRepository.findByName(username);
         return userOpt.map(this::toDto).orElse(null);
@@ -69,10 +98,6 @@ public class UserServiceImpl implements IUserService {
         return userOpt.map(user -> BCrypt.checkpw(password, user.getPassword())).orElse(false);
     }
 
-    public List<UserDTO> getAll() {
-        return userRepository.findAll()
-                .stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
-    }
+
+
 }
